@@ -233,128 +233,291 @@ erDiagram
 ### Class Diagram
 ```mermaid
 classDiagram
-    %% ================= MODEL (Entitas Data) =================
+    %% ================= CONFIG =================
+    class DatabaseConnection {
+        <<Singleton>>
+        -String URL$
+        -String USER$
+        -String PASSWORD$
+        -Connection connection$
+        +getConnection()$ Connection
+    }
+
+    %% ================= ENTITY (Encapsulation) =================
     class Buku {
-        -String id_buku
+        -int idBuku
         -String judul
-        -String penulis
+        -String namaPenulis
         -double harga
-        -int stok
-        -int tahun_terbit
+        -int stock
+        -int tahunTerbit
+        +getters()
+        +setters()
+    }
+
+    class Users {
+        -int idUser
+        -String username
+        -String password
+        -String role
         +getters()
         +setters()
     }
 
     class Transaksi {
-        -String id_transaksi
-        -Date datetime
-        -double total_belanja
-        -double tunai
-        -int id_user
+        -int idTransaksi
+        -int idUser
+        -double totalBelanja
+        -double uangPembayaran
+        -LocalDateTime datetime
         +getters()
         +setters()
     }
 
     class DetailTransaksi {
-        -int id_detail
-        -String id_transaksi
-        -String id_buku
+        -int idDetail
+        -int idTransaksi
+        -int idBuku
         -int jumlah
-        -double subtotal
+        -double subTotal
         +getters()
         +setters()
     }
 
-    class LogInventori {
-        -int id_log
-        -String id_buku
-        -int id_user
-        -Date datetime
+    class typeAksi {
+        <<enumeration>>
+        CREATE
+        UPDATE
+        DELETE
+        TRANSAKSI
+    }
+
+    class Log {
+        -int idLog
+        -int idUser
+        -int idBuku
+        -String username
+        -LocalDateTime datetime
         -String desc
-        -String type
+        -typeAksi type
         +getters()
         +setters()
     }
 
-    %% ================= CONFIG (Koneksi Database) =================
-    class DatabaseConnection {
-        -Connection connection$+getConnection() Connection$
+    class CartItem {
+        -Buku buku
+        -int jmlh
+        +subTotal() Double
+        +getters()
+        +setters()
     }
 
-    %% ================= CONTROLLER (Logika Bisnis) =================
-    class BukuController {
-        +insertBuku(Buku b) boolean
-        +updateBuku(Buku b) boolean
-        +deleteBuku(String id_buku) boolean
-        +getAllBuku() List~Buku~
-        +kurangiStok(String id_buku, int jumlah) boolean
+    %% ================= MODEL (Abstraction, Generics, Polymorphism) =================
+    class BaseModel~T, ID~ {
+        <<interface>>
+        +create(T item) void
+        +readAll() List~T~
+        +search(String keyword) List~T~
+        +update(T item) void
+        +delete(ID id) void
     }
 
-    class TransaksiController {
-        +generateIdTransaksi() String
-        +simpanTransaksi(Transaksi t, List~DetailTransaksi~ listDetail) boolean
-        +getRiwayatTransaksi() List~Transaksi~
+    class BukuModel {
+        -LogModel logModel
+        +create(Buku item) void
+        +readAll() List~Buku~
+        +findById(int idBuku) Buku
+        +search(String keyword) List~Buku~
+        +update(Buku item) void
+        +kurangiStok(int idBuku, int jumlah) boolean
+        +delete(Integer id) void
     }
 
-    class UserController {
+    class UsersModel {
+        +login(String username, String password) Users
+        +create(Users item) void
+        +readAll() List~Users~
+        +search(String keyword) List~Users~
+        +update(Users item) void
+        +delete(Integer id) void
+    }
+
+    class TransaksiModel {
+        +create(Transaksi item) void
+        +readAll() List~Transaksi~
+        +search(String keyword) List~Transaksi~
+        +findByDateRange(LocalDate dari, LocalDate sampai) List~Transaksi~
+        +delete(Integer id) void
+    }
+
+    class DetailTransaksiModel {
+        +create(DetailTransaksi item) void
+        +searchByTransaksi(int idTransaksi) List~DetailTransaksi~
+    }
+
+    class LogModel {
+        +create(Log item) void
+        +readAll() List~Log~
+        +search(String keyword) List~Log~
+        +readByType(typeAksi type) List~Log~
+        +findByFilter(typeAksi type, LocalDate dari, LocalDate sampai) List~Log~
+    }
+
+    %% ================= REPO (Singleton & State) =================
+    class AuthRepo {
+        <<Singleton>>
+        -AuthRepo instance$
+        -UsersModel usersModel
+        -Users currentUser
+        -AuthRepo()
+        +getInstance()$ AuthRepo
         +login(String username, String password) boolean
+        +logout() void
+        +isLoggedIn() boolean
+        +getCurrentUser() Users
+        +isAdmin() boolean
+        +isKasir() boolean
     }
 
-    %% ================= VIEW (Antarmuka GUI) =================
+    class CartRepo {
+        <<Singleton>>
+        -CartRepo instance$
+        -ArrayList~CartItem~ cart
+        +getInstance()$ CartRepo
+        +getCart() ArrayList~CartItem~
+        +getQuantityByBookId(int idBuku) int
+        +addItem(Buku buku, int jumlah) void
+        +removeItemAt(int index) void
+        +clear() void
+        +total() Double
+    }
+
+    %% ================= GUI SWING (Inheritance & Composition) =================
+    class JFrame {
+        <<Swing>>
+    }
+
+    class JPanel {
+        <<Swing>>
+    }
+
     class LoginFrame {
-        -JTextField txtUsername
-        -JPasswordField txtPassword
-        -JButton btnLogin
-        +tampilkan()
+        -JTextField UsernameField
+        -JPasswordField PasswordField
+        -JButton loginBtn
     }
 
     class MainFrame {
-        -JTabbedPane tabbedPane
-        +tampilkan()
+        -JTabbedPane jTabbedPane1
+        -setupTabListener() void
+    }
+
+    class MainFrameAdmin {
+        -JTabbedPane jTabbedPane1
+        -setupTabListener() void
     }
 
     class BukuPanel {
-        -JTable tabelBuku
-        +refreshTabel()
+        -BukuModel bukuModel
+        -CartRepo cartRepo
+        +setAdminMode(boolean admin) void
+        +refreshTable() void
     }
 
     class KasirPanel {
-        -JTable tabelKeranjang
-        -JTextField txtTotal
-        -JTextField txtTunai
-        +hitungSubtotal()
-        +prosesPembayaran()
+        -TransaksiModel transaksiModel
+        -DetailTransaksiModel detailTransaksiModel
+        -BukuModel bukuModel
+        -LogModel logModel
+        -CartRepo cartRepo
+        +refreshCart() void
+        +resetCart() void
     }
 
     class LaporanPanel {
-        -JTable tabelLaporan
-        +refreshLaporan()
+        -TransaksiModel transaksiModel
+        +refresh() void
     }
 
-    %% ================= RELASI & KETERGANTUNGAN =================
+    class LogPanel {
+        -LogModel logModel
+        -BukuModel bukuModel
+        +refreshData() void
+    }
 
-    %% Controller ke Model
-    BukuController ..> Buku : uses
-    BukuController ..> LogInventori : uses
-    TransaksiController ..> Transaksi : uses
-    TransaksiController ..> DetailTransaksi : uses
+    class LogoutPanel {
+        -JButton returnBtn
+        -JButton yesBtn
+    }
 
-    %% Controller ke Config
-    BukuController ..> DatabaseConnection : connects
-    TransaksiController ..> DatabaseConnection : connects
-    UserController ..> DatabaseConnection : connects
+    %% ================= RELASI OOP =================
 
-    %% View ke Controller
-    LoginFrame --> UserController : calls
-    BukuPanel --> BukuController : calls
-    KasirPanel --> TransaksiController : calls
-    KasirPanel --> BukuController : calls (cek/kurangi stok)
-    LaporanPanel --> TransaksiController : calls
+    %% 1. Realization / Polymorphism (implements BaseModel)
+    BaseModel <|.. BukuModel : implements
+    BaseModel <|.. UsersModel : implements
+    BaseModel <|.. TransaksiModel : implements
+    BaseModel <|.. DetailTransaksiModel : implements
+    BaseModel <|.. LogModel : implements
 
-    %% Komposisi View (MainFrame memuat Panel-panel)
+    %% 2. Inheritance (extends JFrame & JPanel)
+    JFrame <|-- LoginFrame : extends
+    JFrame <|-- MainFrame : extends
+    JFrame <|-- MainFrameAdmin : extends
+    JPanel <|-- BukuPanel : extends
+    JPanel <|-- KasirPanel : extends
+    JPanel <|-- LaporanPanel : extends
+    JPanel <|-- LogPanel : extends
+    JPanel <|-- LogoutPanel : extends
+
+    %% 3. Composition & Aggregation
+    Log *-- typeAksi : has enum
+    CartRepo *-- CartItem : manages
+    CartItem o-- Buku : wraps
+    AuthRepo o-- Users : current session
     MainFrame *-- BukuPanel : contains
     MainFrame *-- KasirPanel : contains
     MainFrame *-- LaporanPanel : contains
+    MainFrame *-- LogoutPanel : contains
+    MainFrameAdmin *-- BukuPanel : contains
+    MainFrameAdmin *-- LaporanPanel : contains
+    MainFrameAdmin *-- LogPanel : contains
+    MainFrameAdmin *-- LogoutPanel : contains
+
+    %% 4. Association & Dependency
+    AuthRepo --> UsersModel : uses
+    BukuModel --> LogModel : logs CRUD
+    BukuModel ..> AuthRepo : get user
+    BukuModel ..> Buku : maps
+    UsersModel ..> Users : maps
+    TransaksiModel ..> Transaksi : maps
+    DetailTransaksiModel ..> DetailTransaksi : maps
+    LogModel ..> Log : maps
+
+    BukuModel ..> DatabaseConnection : JDBC
+    UsersModel ..> DatabaseConnection : JDBC
+    TransaksiModel ..> DatabaseConnection : JDBC
+    DetailTransaksiModel ..> DatabaseConnection : JDBC
+    LogModel ..> DatabaseConnection : JDBC
+
+    LoginFrame ..> AuthRepo : authenticates
+    LoginFrame ..> MainFrame : opens Kasir
+    LoginFrame ..> MainFrameAdmin : opens Admin
+    BukuPanel --> BukuModel : CRUD
+    BukuPanel --> CartRepo : add item
+    BukuPanel ..> AuthRepo : cek role
+    KasirPanel --> TransaksiModel : saves
+    KasirPanel --> DetailTransaksiModel : saves
+    KasirPanel --> BukuModel : kurangiStok
+    KasirPanel --> LogModel : logs
+    KasirPanel --> CartRepo : reads/clears
+    KasirPanel ..> AuthRepo : get user
+    LaporanPanel --> TransaksiModel : reads
+    LaporanPanel ..> DetailTransaksiModel : popup detail
+    LogPanel --> LogModel : reads/filters
+    LogPanel --> BukuModel : map judul
+    LogoutPanel ..> AuthRepo : logout
+    LogoutPanel ..> CartRepo : clear
+    LogoutPanel ..> LoginFrame : returns
 ```
 
 

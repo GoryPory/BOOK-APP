@@ -527,19 +527,19 @@ classDiagram
         main["<b>BOOKAPP</b><br/>Main Entry Point"]
 
         subgraph presentation ["Presentation Layer (Java Swing)"]
-            direction LR
+            direction TB
             frame["<b>&lt;&lt;package&gt;&gt; frame</b><br/>LoginFrame<br/>MainFrame<br/>MainFrameAdmin"]
             panel["<b>&lt;&lt;package&gt;&gt; panel</b><br/>BukuPanel, KasirPanel<br/>LaporanPanel, LogPanel<br/>LogoutPanel"]
         end
 
         subgraph logic ["Logic & State Layer"]
-            direction LR
+            direction TB
             repo["<b>&lt;&lt;package&gt;&gt; repo</b><br/>AuthRepo (Singleton)<br/>CartRepo (Singleton)"]
             model["<b>&lt;&lt;package&gt;&gt; model</b><br/>BaseModel&lt;T, ID&gt; (Interface)<br/>BukuModel, UsersModel<br/>TransaksiModel, DetailTransaksiModel<br/>LogModel"]
         end
 
         subgraph data ["Data & Infrastructure Layer"]
-            direction LR
+            direction TB
             entity["<b>&lt;&lt;package&gt;&gt; entity</b><br/>Buku, Users, CartItem<br/>Transaksi, DetailTransaksi<br/>Log (enum typeAksi)"]
             config["<b>&lt;&lt;package&gt;&gt; config</b><br/>DatabaseConnection"]
             resources["<b>&lt;&lt;package&gt;&gt; resources</b><br/>db_bookapp.sql"]

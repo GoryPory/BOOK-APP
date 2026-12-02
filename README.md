@@ -522,7 +522,7 @@ classDiagram
 
 ### Package Diagram
 ```mermaid
-   flowchart TB
+   flowchart LR
     subgraph root ["&lt;&lt;package&gt;&gt; bookapp.bookapp"]
         main["<b>BOOKAPP</b><br/>Main Entry Point"]
 

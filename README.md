@@ -520,6 +520,50 @@ classDiagram
     LogoutPanel ..> LoginFrame : returns
 ```
 
+### Package Diagram
+```mermaid
+   flowchart TB
+    subgraph root ["&lt;&lt;package&gt;&gt; bookapp.bookapp"]
+        main["<b>BOOKAPP</b><br/>Main Entry Point"]
+
+        subgraph presentation ["Presentation Layer (Java Swing)"]
+            direction LR
+            frame["<b>&lt;&lt;package&gt;&gt; frame</b><br/>LoginFrame<br/>MainFrame<br/>MainFrameAdmin"]
+            panel["<b>&lt;&lt;package&gt;&gt; panel</b><br/>BukuPanel, KasirPanel<br/>LaporanPanel, LogPanel<br/>LogoutPanel"]
+        end
+
+        subgraph logic ["Logic & State Layer"]
+            direction LR
+            repo["<b>&lt;&lt;package&gt;&gt; repo</b><br/>AuthRepo (Singleton)<br/>CartRepo (Singleton)"]
+            model["<b>&lt;&lt;package&gt;&gt; model</b><br/>BaseModel&lt;T, ID&gt; (Interface)<br/>BukuModel, UsersModel<br/>TransaksiModel, DetailTransaksiModel<br/>LogModel"]
+        end
+
+        subgraph data ["Data & Infrastructure Layer"]
+            direction LR
+            entity["<b>&lt;&lt;package&gt;&gt; entity</b><br/>Buku, Users, CartItem<br/>Transaksi, DetailTransaksi<br/>Log (enum typeAksi)"]
+            config["<b>&lt;&lt;package&gt;&gt; config</b><br/>DatabaseConnection"]
+            resources["<b>&lt;&lt;package&gt;&gt; resources</b><br/>db_bookapp.sql"]
+        end
+    end
+
+    %% Dependencies
+    main -.->|launches| frame
+    frame -.->|embeds tabs| panel
+    panel -.->|logout redirect| frame
+
+    frame -.->|auth & role| repo
+    panel -.->|session & cart| repo
+    panel -.->|CRUD & queries| model
+    panel -.->|displays| entity
+
+    repo -.->|login query| model
+    model -.->|active user for log| repo
+
+    repo -.->|holds state| entity
+    model -.->|maps rows| entity
+    model -.->|JDBC| config
+    config -.->|schema| resources
+```
 
 ## 🛠️ Teknologi & Prasyarat Sistem
 
